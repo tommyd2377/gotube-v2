@@ -1133,7 +1133,8 @@ textarea::placeholder {
 
 .playerTvButtonRow {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, calc((100% - 40px) / 6)));
+  justify-content: center;
   gap: 8px;
 }
 
@@ -1709,6 +1710,14 @@ textarea::placeholder {
 
   .appHeader .brandHomeButton > div:last-child {
     min-width: 0;
+  }
+
+  .appHeader p {
+    font-size: 0.875rem;
+  }
+
+  .appHeader .brandTaglineEnding {
+    white-space: nowrap;
   }
 
   .appHeader .tvLink {

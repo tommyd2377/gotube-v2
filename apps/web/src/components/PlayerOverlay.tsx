@@ -44,7 +44,6 @@ interface YouTubePlayer {
   getCurrentTime: () => number;
   getDuration: () => number;
   getPlayerState: () => number;
-  getOptions?: () => string[];
   unloadModule?: (module: string) => void;
   destroy: () => void;
 }
@@ -58,6 +57,7 @@ const TV_PROGRESS_POLL_IDLE_MS = 5000;
 const TV_PROGRESS_SAVE_MS = 30000;
 const TV_DIRECT_PLAYER_SYNC_MS = 1000;
 const TV_CAPTIONS_OFF_RETRY_MS = [0, 400, 1200, 2600];
+const WEB_CAPTIONS_OFF_RETRY_MS = [400, 1200, 2600];
 const TV_DIRECT_PLAYER_STATE = {
   UNSTARTED: -1,
   ENDED: 0,
@@ -579,18 +579,17 @@ export function PlayerOverlay({ video, tvMode = false, onClose, onProgress, onCh
 
   useEffect(() => {
     let disposed = false;
-    let initialCaptionsOffApplied = false;
-    let captionsStartupTimeout: number | null = null;
+    let captionsStartupComplete = false;
+    const captionsStartupTimeouts: number[] = [];
 
     function turnInitialCaptionsOff() {
       const player = playerRef.current;
-      if (disposed || initialCaptionsOffApplied || !player?.unloadModule || !player.getOptions?.().includes("captions")) {
+      if (disposed || captionsStartupComplete || !player?.unloadModule) {
         return;
       }
 
-      // Wait for the caption module, then disable it once. Later manual CC
-      // changes belong to the viewer, including when the module loads again.
-      initialCaptionsOffApplied = true;
+      // The module/options snapshot can lag behind player events. Send the
+      // request even before captions are advertised, and retry during startup.
       sendCaptionsOffCommand();
     }
 
@@ -624,6 +623,7 @@ export function PlayerOverlay({ video, tvMode = false, onClose, onProgress, onCh
           rel: 0,
           modestbranding: 1,
           playsinline: 1,
+          cc_load_policy: 0,
           enablejsapi: 1,
           origin: window.location.origin
         },
@@ -642,13 +642,17 @@ export function PlayerOverlay({ video, tvMode = false, onClose, onProgress, onCh
             updateProgressState();
             if (event.data === window.YT?.PlayerState.PLAYING) {
               turnInitialCaptionsOff();
-              if (!initialCaptionsOffApplied && captionsStartupTimeout === null) {
-                captionsStartupTimeout = window.setTimeout(() => {
-                  turnInitialCaptionsOff();
-                  // A video that starts without a caption module should still
-                  // let the viewer enable captions later.
-                  initialCaptionsOffApplied = true;
-                }, 2600);
+              if (captionsStartupTimeouts.length === 0) {
+                // A ready-time request can be undone when playback initializes
+                // captions. Retry only at startup, preserving later CC choices.
+                WEB_CAPTIONS_OFF_RETRY_MS.forEach((delay, index) => {
+                  captionsStartupTimeouts.push(window.setTimeout(() => {
+                    turnInitialCaptionsOff();
+                    if (index === WEB_CAPTIONS_OFF_RETRY_MS.length - 1) {
+                      captionsStartupComplete = true;
+                    }
+                  }, delay));
+                });
               }
             }
             if (event.data === window.YT?.PlayerState.ENDED) {
@@ -668,9 +672,7 @@ export function PlayerOverlay({ video, tvMode = false, onClose, onProgress, onCh
 
     return () => {
       disposed = true;
-      if (captionsStartupTimeout !== null) {
-        window.clearTimeout(captionsStartupTimeout);
-      }
+      captionsStartupTimeouts.forEach((timeout) => window.clearTimeout(timeout));
       setReady(false);
       saveCurrentProgress(false);
       playerRef.current?.destroy();

@@ -1038,7 +1038,7 @@ function DesktopApp() {
             <h1>
               <img src="/brand/gotube-wordmark.svg" alt="GoTube" width="135" height="28" style={{ display: "block", width: "auto", height: "1.1em" }} />
             </h1>
-            <p>Intentional YouTube, private subscriptions, no recommendations.</p>
+            <p>Intentional YouTube, private subscriptions, <span className="brandTaglineEnding">no recommendations.</span></p>
           </div>
         </button>
         <a className="tvLink" href="/tv">
