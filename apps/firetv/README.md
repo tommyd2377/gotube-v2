@@ -30,6 +30,19 @@ GOTUBE_TV_URL="https://your-pages.example.com/tv" npm run build:firetv
 
 `GOTUBE_API_BASE_URL` is not a secret. The private sync key is still entered in GoTube Settings and stored only in the app's WebView storage.
 
+## Fire TV launcher shortcut
+
+The optional Home shortcut opens the existing `me.thomasdevito.gotube.firetv27` installation, where GoTube keeps its sync key and YouTube session. Its icon blends with the gray launcher tile on the tested Fire TV. Build and install the shortcut with the following commands.
+
+```bash
+bash scripts/build-firetv-shortcut.sh
+adb install -r apps/firetv/build/shortcut/gotube-shortcut.apk
+```
+
+Keep the original app installed. In Fire TV's Apps grid, use **Move** on the shortcut to place it in the Home row. The main APK build recreates `apps/firetv/build`, so build the shortcut afterward when you need both APKs.
+
+On model `AFTHA004` with Fire OS 7.7.1.8, Home rendered both a 16:9 APK icon and an adaptive icon in the center square with gray sides. The separate Leanback banner did not appear on Home in either test. Amazon specifies a separate 1280 × 720 image for the Home row of Appstore-listed apps. [Fire TV image asset guidelines](https://developer.amazon.com/docs/app-submission/add-store-listing-information)
+
 ## Playback compatibility
 
 On Toshiba/Fire TV model `AFTHA004`, the wrapper excludes AV1 capability inside

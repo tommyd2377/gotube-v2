@@ -1177,12 +1177,13 @@ textarea::placeholder {
     background-color 140ms ease;
 }
 
-.tvShell [data-tv-focusable="true"]:focus {
+.tvShell [data-tv-focusable="true"]:focus:not(:disabled) {
   position: relative;
   z-index: 2;
-  border-color: #93c5fd;
+  border-color: #fff;
   box-shadow:
-    0 0 0 5px rgba(96, 165, 250, 0.54),
+    0 0 0 3px #fff,
+    0 0 0 6px #3b82f6,
     0 0 34px rgba(59, 130, 246, 0.34);
   transform: translateY(-1px);
 }
@@ -1550,9 +1551,10 @@ textarea::placeholder {
 }
 
 .playerOverlayTv [data-tv-focusable="true"]:focus {
-  border-color: #93c5fd;
+  border-color: #fff;
   box-shadow:
-    0 0 0 5px rgba(96, 165, 250, 0.54),
+    0 0 0 3px #fff,
+    0 0 0 6px #3b82f6,
     0 0 34px rgba(59, 130, 246, 0.34);
   transform: translateY(-1px);
 }
@@ -1647,7 +1649,7 @@ textarea::placeholder {
   border-radius: 0;
 }
 
-.playerOverlayTv.playerOverlayFullscreen .playerFrame:focus {
+.tvShell .playerOverlayTv.playerOverlayFullscreen .playerFrame:focus {
   border-color: transparent;
   box-shadow: none;
   transform: none;
